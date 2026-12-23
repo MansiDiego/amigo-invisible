@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desbloqueá las 3 Letras 🔐</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Indicador de las 3 letras */
+        .letters-bar {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .letter-slot {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffd166;
+            transition: all 0.3s ease;
+        }
+
+        .letter-slot.unlocked {
+            background: rgba(233, 69, 96, 0.25);
+            border: 2px solid #e94560;
+            transform: scale(1.08);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            color: #e94560;
+        }
+
+        p {
+            font-size: 0.98rem;
+            color: #dcdcdc;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        button {
+            background: #e94560;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+
+        button:hover {
+            background: #ff5c77;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            font-size: 0.9rem;
+            color: #ffd166;
+            min-height: 20px;
+        }
+
+        /* Mini juego 1: Botón escurridizo */
+        .playground {
+            position: relative;
+            height: 170px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        #runaway-btn {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+
+        /* Mini juego 2: Slider */
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #e94560;
+            cursor: pointer;
+        }
+
+        .slider-val {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffd166;
+            margin-top: 8px;
+        }
+
+        /* Mini juego 3: Grilla de emojis */
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 16px 0;
+        }
+
+        .emoji-btn {
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 1.8rem;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .emoji-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .final-letters {
+            font-size: 3rem;
+            font-weight: bold;
+            letter-spacing: 12px;
+            color: #ffd166;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- Barra superior con las 3 letras -->
+        <div class="letters-bar">
+            <div class="letter-slot" id="slot-1">?</div>
+            <div class="letter-slot" id="slot-2">?</div>
+            <div class="letter-slot" id="slot-3">?</div>
+        </div>
+
+        <!-- Inicio -->
+        <div id="screen-start">
+            <h1>🔐 Misión: Amigo Invisible</h1>
+            <p>Tu amigo invisible se escondió en 3 letras. Resolvé 3 mini-desafíos boludos para desbloquearlas.</p>
+            <button onclick="goToGame(1)">Empezar</button>
+        </div>
+
+        <!-- Desafío 1 -> Letra A -->
+        <div id="screen-1" class="hidden">
+            <h1>Desafío 1</h1>
+            <p>Atrapá el botón. Así de fácil (o no).</p>
+            <div class="playground" id="playground">
+                <button id="runaway-btn" onclick="catchButton()">Tocame</button>
+            </div>
+            <div class="feedback" id="fb-1"></div>
+        </div>
+
+        <!-- Desafío 2 -> Letra T -->
+        <div id="screen-2" class="hidden">
+            <h1>Desafío 2</h1>
+            <p>Dejá el medidor clavado exactamente en <strong>42</strong>.</p>
+            <div class="slider-container">
+                <input type="range" id="magic-slider" min="0" max="100" value="0" oninput="updateSlider(this.value)">
+                <div class="slider-val" id="slider-val">0</div>
+            </div>
+            <button onclick="checkSlider()">Listo</button>
+            <div class="feedback" id="fb-2"></div>
+        </div>
+
+        <!-- Desafío 3 -> Letra O -->
+        <div id="screen-3" class="hidden">
+            <h1>Desafío 3</h1>
+            <p>Encontrá el regalo trucho que es distinto al resto.</p>
+            <div class="emoji-grid" id="emoji-grid"></div>
+            <div class="feedback" id="fb-3"></div>
+        </div>
+
+        <!-- Pantalla Final -->
+        <div id="screen-final" class="hidden">
+            <h1>🎉 ¡Listo!</h1>
+            <p>Ya tenés las 3 letras. Ahora pensá un poco quién puede ser tu amigo invisible:</p>
+            <div class="final-letters">A - T - O</div>
+            <p style="margin-bottom: 0; font-size: 0.9rem;">(Y si no adivinás, problema tuyo.)</p>
+        </div>
+    </div>
+
+    <script>
+        function goToGame(num) {
+            document.getElementById("screen-start").classList.add("hidden");
+            document.getElementById("screen-1").classList.add("hidden");
+            document.getElementById("screen-2").classList.add("hidden");
+            document.getElementById("screen-3").classList.add("hidden");
+
+            if (num <= 3) {
+                document.getElementById(`screen-${num}`).classList.remove("hidden");
+                if (num === 3) buildEmojiGrid();
+            } else {
+                document.getElementById("screen-final").classList.remove("hidden");
+            }
+        }
+
+        function unlockLetter(slotNum, letter) {
+            const slot = document.getElementById(`slot-${slotNum}`);
+            slot.textContent = letter;
+            slot.classList.add("unlocked");
+        }
+
+        // === DESAFÍO 1: Botón escurridizo ===
+        let dodgeCount = 0;
+        const maxDodges = 4;
+        const runawayBtn = document.getElementById("runaway-btn");
+        const playground = document.getElementById("playground");
+
+        function moveButton() {
+            if (dodgeCount >= maxDodges) return;
+            dodgeCount++;
+
+            const maxX = playground.clientWidth - runawayBtn.offsetWidth - 10;
+            const maxY = playground.clientHeight - runawayBtn.offsetHeight - 10;
+            const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+
+            runawayBtn.style.left = randomX + "px";
+            runawayBtn.style.top = randomY + "px";
+            runawayBtn.style.transform = "none";
+
+            const msgs = [
+                "¡Casi!",
+                "Muy lento...",
+                "Un poco más rápido.",
+                "Bueno ya está, me cansé. Tocame."
+            ];
+            document.getElementById("fb-1").textContent = msgs[dodgeCount - 1];
+        }
+
+        runawayBtn.addEventListener("mouseenter", moveButton);
+
+        function catchButton() {
+            if (dodgeCount < maxDodges) {
+                moveButton();
+                return;
+            }
+            unlockLetter(1, "A");
+            document.getElementById("fb-1").textContent = "¡Desbloqueaste la letra A!";
+            setTimeout(() => goToGame(2), 1000);
+        }
+
+        // === DESAFÍO 2: Slider en 42 ===
+        function updateSlider(val) {
+            document.getElementById("slider-val").textContent = val;
+        }
+
+        function checkSlider() {
+            const val = parseInt(document.getElementById("magic-slider").value, 10);
+            const fb = document.getElementById("fb-2");
+
+            if (val === 42) {
+                unlockLetter(2, "T");
+                fb.textContent = "¡Clavado! Desbloqueaste la letra T.";
+                setTimeout(() => goToGame(3), 1000);
+            } else if (val < 42) {
+                fb.textContent = `Pusiste ${val}, te quedaste corto.`;
+            } else {
+                fb.textContent = `Pusiste ${val}, te pasaste.`;
+            }
+        }
+
+        // === DESAFÍO 3: Encontrar el distinto ===
+        function buildEmojiGrid() {
+            const grid = document.getElementById("emoji-grid");
+            grid.innerHTML = "";
+            const total = 12;
+            const oddIndex = Math.floor(Math.random() * total);
+
+            for (let i = 0; i < total; i++) {
+                const btn = document.createElement("button");
+                btn.className = "emoji-btn";
+                btn.textContent = (i === oddIndex) ? "📦" : "🎁";
+                btn.onclick = () => {
+                    if (i === oddIndex) {
+                        unlockLetter(3, "O");
+                        document.getElementById("fb-3").textContent = "¡Ahí estaba! Desbloqueaste la letra O.";
+                        setTimeout(() => goToGame(4), 1000);
+                    } else {
+                        document.getElementById("fb-3").textContent = "Ese está bien, buscá el distinto.";
+                    }
+                };
+                grid.appendChild(btn);
+            }
+        }
+    </script>
+</body>
+</html>
